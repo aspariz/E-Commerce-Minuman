@@ -1,0 +1,117 @@
+---
+import Dashboard from "../../../../layouts/dashboard.astro";
+
+// For static generation, we need to provide paths
+export async function getStaticPaths() {
+    const resp = await fetch("http://localhost:3000/categories");
+    const categories = await resp.json();
+    
+    return categories.map((cat: any) => ({
+        params: { categoryId: cat.CATEGORY_ID.toString() },
+        props: { category: cat },
+    }));
+}
+
+interface Props {
+    category: any;
+}
+
+const { categoryId } = Astro.params;
+const { category } = Astro.props;
+
+let products: any[] = [];
+
+try {
+    const resProducts = await fetch("http://localhost:3000/products");
+    if (resProducts.ok) {
+        const allProducts = await resProducts.json();
+        // Filter products by category ID
+        products = allProducts.filter((p: any) => p.CATEGORY_ID == categoryId);
+    }
+} catch (e) {
+    console.error("Error fetching products:", e);
+}
+
+function formatPrice(price: any) {
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0,
+    }).format(price);
+}
+---
+
+<Dashboard>
+    <body>
+        <main class="container mx-auto px-4 py-8">
+            <!-- Category Header Section -->
+            <section class="mb-16">
+                <div class="text-xs text-gray-500 mb-4">Category</div>
+
+                <div
+                    class="relative w-full h-48 md:h-64 rounded-3xl bg-white border border-gray-100 shadow-sm overflow-hidden mb-12 flex items-center px-10"
+                >
+                    <h1
+                        class="text-5xl md:text-5xl font-black text-gray-900 z-10"
+                    >
+                        {category?.CATEGORY || "Category"}
+                    </h1>
+
+                    <div
+                        class="absolute right-0 top-0 h-full w-2/3 md:w-4/5 pointer-events-none"
+                    >
+                        <img
+                            src="/src/assets/images/beans.avif"
+                            class="w-full h-full object-cover opacity-90 mask-image-gradient"
+                            style="-webkit-mask-image: linear-gradient(to right, transparent, black);"
+                            alt="Category Image"
+                        />
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section class="p-9 bg-white rounded-3xl shadow-md">
+                <h2 class="text-5xl md:text-4xl font-black uppercase mb-12">
+                    Products
+                </h2>
+                {
+                    products && products.length > 0 ? (
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+                            {products.map((prod: any) => (
+                                <a
+                                    href={`/dashboard1/product/${prod.PRODUCT_ID}`}
+                                    class="group cursor-pointer block"
+                                >
+                                    <article class="group">
+                                        <div
+                                            class="bg-gray-100 rounded-2xl p-6 h-64 flex items-center justify-center mb-4 transition group-hover:bg-gray-200"
+                                        >
+                                            <img
+                                                src="https://pngimg.com/uploads/cocacola/cocacola_PNG22.png"
+                                                alt={prod.PRODUCT_NAME}
+                                                class="h-40 object-contain group-hover:scale-110 transition duration-300"
+                                            />
+                                        </div>
+                                        <h3 class="font-bold text-sm md:text-base uppercase">
+                                            {prod.PRODUCT_NAME}
+                                        </h3>
+                                        <p class="text-gray-500 text-sm mt-1">
+                                            Rp {prod.PRICE}
+                                        </p>
+                                    </article>
+                                </a>
+                            ))}
+                        </div>
+                    ) : (
+                        <div class="text-center py-12">
+                            <p class="text-gray-500 text-lg">
+                                No products available for this category
+                            </p>
+                        </div>
+                    )
+                }
+            </section>
+        </main>
+    </body>
+</Dashboard>

@@ -1,0 +1,383 @@
+---
+import DashboardLayout from "../../../layouts/admin.astro";
+
+let categories = [];
+let products: any[] = [];
+try {
+  const res = await fetch("http://127.0.0.1:3000/categories");
+  if (res.ok) categories = await res.json();
+} catch (e) {
+  console.error(e);
+}
+
+try {
+  const res = await fetch("http://127.0.0.1:3000/products");
+  if (res.ok) products = await res.json();
+} catch (e) {
+  console.error(e);
+}
+
+// Count products per category
+function getProductCount(categoryId: any) {
+  return products.filter((p: any) => p.CATEGORY_ID == categoryId).length;
+}
+
+// Category descriptions (default jika tidak ada di database)
+const categoryDescriptions: Record<string, string> = {
+  "Makanan Ringan": "Snack, keripik, biskuit, dan jajanan kemasan lainnya.",
+  "Minuman": "Minuman ringan, jus, kopi, teh, dan minuman kemasan lainnya.",
+  "Susu": "Susu segar, susu UHT, dan produk olahan susu.",
+  "Kopi": "Kopi bubuk, kopi sachet, dan produk kopi lainnya.",
+  "Bersoda": "Minuman berkarbonasi dan soda.",
+  "Snack": "Makanan ringan dan camilan.",
+  "Lainnya": "Produk lainnya yang belum dikategorikan."
+};
+---
+
+<DashboardLayout title="Kategori Produk">
+  <div class="p-8">
+    <!-- Header Section -->
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-900 mb-2">Daftar Kategori</h1>
+      <p class="text-sm text-gray-600">Kelola kategori produk untuk memudahkan pengorganisasian stok.</p>
+    </div>
+
+    <!-- Search Section -->
+    <div class="mb-6">
+      <div class="relative">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Cari kategori..."
+          class="w-full px-4 py-3 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <i class="fa-solid fa-magnifying-glass text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+      </div>
+    </div>
+
+    <!-- Categories Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="categoriesGrid">
+      <!-- Category Cards -->
+      {categories.map((category: any) => {
+        const productCount = getProductCount(category.CATEGORY_ID);
+        const description = categoryDescriptions[category.CATEGORY] || "Kategori produk untuk pengorganisasian stok.";
+        return (
+          <div class="bg-white rounded-lg border border-gray-200 p-6 hover:shadow-lg transition-shadow relative category-card" data-category-name={category.CATEGORY.toLowerCase()}>
+            <!-- Edit and Delete Buttons -->
+            <div class="absolute top-4 right-4 flex gap-2">
+              <button
+                onclick={`openEditModal('${category.CATEGORY_ID}')`}
+                class="w-8 h-8 flex items-center justify-center text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                title="Edit"
+              >
+                <i class="fa-solid fa-pencil text-sm"></i>
+              </button>
+              <button
+                onclick={`deleteCategory('${category.CATEGORY_ID}')`}
+                class="w-8 h-8 flex items-center justify-center text-gray-600 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
+                title="Delete"
+              >
+                <i class="fa-solid fa-trash text-sm"></i>
+              </button>
+            </div>
+
+            <!-- Category Icon -->
+            <div class="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+              <i class="fa-solid fa-box text-blue-600 text-2xl"></i>
+            </div>
+
+            <!-- Category Name -->
+            <h3 class="text-lg font-bold text-gray-900 mb-2">{category.CATEGORY}</h3>
+
+            <!-- Description -->
+            <p class="text-sm text-gray-600 mb-4">{description}</p>
+
+            <!-- Product Count and View Link -->
+            <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+              <span class="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-medium rounded-full">
+                {productCount} Produk
+              </span>
+              <a
+                href={`/admin/products?category=${category.CATEGORY_ID}`}
+                class="text-sm text-blue-600 hover:text-blue-800 font-medium"
+              >
+                Lihat Produk →
+              </a>
+            </div>
+          </div>
+        );
+      })}
+
+      <!-- Add Category Card -->
+      <div
+        onclick="openAddModal()"
+        class="bg-white rounded-lg border-2 border-dashed border-gray-300 p-6 hover:border-blue-500 hover:bg-blue-50 cursor-pointer transition-colors flex flex-col items-center justify-center min-h-70"
+      >
+        <div class="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mb-4">
+          <i class="fa-solid fa-plus text-gray-400 text-2xl"></i>
+        </div>
+        <h3 class="text-lg font-bold text-gray-900 mb-2">Tambah Kategori</h3>
+        <p class="text-sm text-gray-600 text-center">Buat grup produk baru</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal" class="hidden fixed inset-0 bg-black/40 z-50 items-center justify-center">
+    <form id="categoryForm" class="bg-white p-6 rounded-lg w-full max-w-md space-y-4">
+      <input type="hidden" id="mode" />
+      <input type="hidden" id="categoryId" />
+
+      <h2 class="text-xl font-bold mb-4" id="modalTitle">Tambah Kategori</h2>
+
+      <input
+        id="category_id_input"
+        type="text"
+        placeholder="ID Kategori (kosongkan untuk auto-generate)"
+        class="border p-2 w-full rounded"
+      />
+
+      <input
+        id="category_name"
+        placeholder="Nama Kategori"
+        class="border p-2 w-full rounded"
+        required
+      />
+
+      <textarea
+        id="category_description"
+        placeholder="Deskripsi Kategori (opsional)"
+        class="border p-2 w-full rounded"
+        rows="3"
+      ></textarea>
+
+      <div class="flex justify-end gap-2 pt-4">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 border rounded hover:bg-gray-50">
+          Batal
+        </button>
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+          Simpan
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const modal = document.getElementById("modal") as HTMLElement | null;
+    const form = document.getElementById("categoryForm") as HTMLFormElement | null;
+    const searchInput = document.getElementById("searchInput") as HTMLInputElement | null;
+    const categoriesGrid = document.getElementById("categoriesGrid") as HTMLElement | null;
+
+    if (!modal || !form || !searchInput || !categoriesGrid) {
+      console.error("Some required elements not found");
+    } else {
+      // Filter categories
+      function filterCategories() {
+        if (!searchInput || !categoriesGrid) return;
+        const searchTerm = searchInput.value.toLowerCase();
+        const cards = categoriesGrid.querySelectorAll(".category-card");
+
+        cards.forEach((card) => {
+          const htmlCard = card as HTMLElement;
+          const categoryName = htmlCard.getAttribute("data-category-name") || "";
+          if (categoryName.includes(searchTerm)) {
+            htmlCard.style.display = "";
+          } else {
+            htmlCard.style.display = "none";
+          }
+        });
+      }
+
+      searchInput.addEventListener("input", filterCategories);
+
+      function openAddModal() {
+        if (!modal || !form) return;
+        modal.classList.remove("hidden");
+        modal.style.display = "flex";
+        const modeInput = document.getElementById("mode") as HTMLInputElement | null;
+        const modalTitle = document.getElementById("modalTitle") as HTMLElement | null;
+        const categoryIdInput = document.getElementById("category_id_input") as HTMLInputElement | null;
+        
+        if (modeInput) modeInput.value = "add";
+        if (modalTitle) modalTitle.textContent = "Tambah Kategori";
+        if (categoryIdInput) {
+          categoryIdInput.disabled = false;
+          categoryIdInput.value = "";
+        }
+        form.reset();
+      }
+
+      async function openEditModal(id: string) {
+        if (!modal || !form) return;
+        modal.classList.remove("hidden");
+        modal.style.display = "flex";
+        const modeInput = document.getElementById("mode") as HTMLInputElement | null;
+        const modalTitle = document.getElementById("modalTitle") as HTMLElement | null;
+        const categoryId = document.getElementById("categoryId") as HTMLInputElement | null;
+        const categoryIdInput = document.getElementById("category_id_input") as HTMLInputElement | null;
+        
+        if (modeInput) modeInput.value = "edit";
+        if (modalTitle) modalTitle.textContent = "Edit Kategori";
+        if (categoryId) categoryId.value = id;
+        if (categoryIdInput) {
+          categoryIdInput.disabled = true;
+          categoryIdInput.value = id;
+        }
+
+        try {
+          const res = await fetch(`http://127.0.0.1:3000/categories/${id}`);
+          if (res.ok) {
+            const category = await res.json();
+            const categoryIdInputEl = document.getElementById("category_id_input") as HTMLInputElement | null;
+            const categoryNameEl = document.getElementById("category_name") as HTMLInputElement | null;
+            const categoryDescriptionEl = document.getElementById("category_description") as HTMLTextAreaElement | null;
+            
+            if (categoryIdInputEl) categoryIdInputEl.value = category.CATEGORY_ID || id;
+            if (categoryNameEl) categoryNameEl.value = category.CATEGORY || '';
+            if (categoryDescriptionEl) categoryDescriptionEl.value = category.DESCRIPTION || '';
+          } else {
+            alert("Failed to fetch category data");
+            closeModal();
+          }
+        } catch (e) {
+          console.error(e);
+          alert("Error fetching category data");
+          closeModal();
+        }
+      }
+
+      function closeModal() {
+        if (!modal || !form) return;
+        modal.classList.add("hidden");
+        modal.style.display = "none";
+        form.reset();
+      }
+
+      form.addEventListener("submit", async (e) => {
+        if (!form) return;
+        e.preventDefault();
+
+        const modeInput = document.getElementById("mode") as HTMLInputElement | null;
+        const categoryIdInput = document.getElementById("categoryId") as HTMLInputElement | null;
+        const categoryIdInputField = document.getElementById("category_id_input") as HTMLInputElement | null;
+        const categoryNameEl = document.getElementById("category_name") as HTMLInputElement | null;
+
+        if (!modeInput || !categoryIdInput || !categoryIdInputField || !categoryNameEl) {
+          alert("Form elements not found");
+          return;
+        }
+
+        const mode = modeInput.value;
+        const id = categoryIdInput.value;
+        const category_id_input = categoryIdInputField.value.trim();
+        const category_name = categoryNameEl.value.trim();
+
+        if (!category_name) {
+          alert("Nama kategori harus diisi");
+          return;
+        }
+
+        // Controller mengharapkan 'name' dan 'id' (bukan 'category' dan 'category_id')
+        const payload: any = {
+          name: category_name  // Controller mengharapkan 'name'
+        };
+
+        if (mode === "add" && category_id_input) {
+          payload.id = category_id_input;  // Controller mengharapkan 'id'
+        }
+
+        console.log("Sending payload:", payload);
+
+        const url = mode === "edit"
+          ? `http://127.0.0.1:3000/categories/${id}`
+          : "http://127.0.0.1:3000/categories";
+
+        const method = mode === "edit" ? "PUT" : "POST";
+
+        try {
+          console.log("Sending request to:", url, "Method:", method);
+          const res = await fetch(url, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          console.log("Response status:", res.status, res.statusText);
+
+          const responseText = await res.text();
+          console.log("Response text (first 200 chars):", responseText.substring(0, 200));
+
+          let data: any;
+          const contentType = res.headers.get("content-type") || "";
+
+          if (contentType.includes("application/json") || responseText.trim().startsWith("{")) {
+            try {
+              data = JSON.parse(responseText);
+              console.log("Parsed JSON data:", data);
+            } catch (jsonError) {
+              console.error("Failed to parse JSON:", jsonError);
+              alert("Server error: Invalid JSON response. Check console for details.");
+              return;
+            }
+          } else {
+            console.error("Server returned HTML instead of JSON:", responseText);
+            alert("Server error: " + res.status + " " + res.statusText + "\n\nCheck server console for details.");
+            return;
+          }
+
+          if (!res.ok) {
+            console.error("Server returned error. Status:", res.status);
+            console.error("Error data:", data);
+            const errorMsg = data?.message || data?.error || `Server error (${res.status}): ${res.statusText}`;
+            alert(errorMsg);
+            return;
+          }
+
+          console.log("Success! Reloading page...");
+          alert("Data berhasil disimpan!");
+          location.reload();
+        } catch (error: unknown) {
+          console.error("Fetch error:", error);
+          const errorMessage = error instanceof Error ? error.message : "Unknown error";
+          alert("Network error: " + errorMessage);
+        }
+      });
+
+      async function deleteCategory(id: string) {
+        if (!confirm("Hapus kategori ini? Produk dalam kategori ini tidak akan terhapus.")) return;
+        try {
+          const res = await fetch(`http://127.0.0.1:3000/categories/${id}`, {
+            method: "DELETE"
+          });
+          
+          const responseText = await res.text();
+          let data: any;
+          
+          if (responseText.trim().startsWith("{")) {
+            data = JSON.parse(responseText);
+          } else {
+            alert("Server error: " + res.status);
+            return;
+          }
+
+          if (res.ok) {
+            alert("Kategori berhasil dihapus!");
+            location.reload();
+          } else {
+            alert(data.message || "Gagal menghapus kategori");
+          }
+        } catch (e) {
+          console.error(e);
+          alert("Error menghapus kategori");
+        }
+      }
+
+      // Assign to window for global access
+      (window as any).openAddModal = openAddModal;
+      (window as any).openEditModal = openEditModal;
+      (window as any).closeModal = closeModal;
+      (window as any).deleteCategory = deleteCategory;
+    }
+  </script>
+</DashboardLayout>
+

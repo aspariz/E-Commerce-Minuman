@@ -1,0 +1,344 @@
+---
+import DashboardLayout from "../../../layouts/admin.astro";
+
+const API = "http://localhost:3000/dashboard";
+
+// ===== CARDS =====
+const mostPurchased = await fetch(`${API}/getMostPurchasedProducts`).then(
+  (r) => r.json(),
+);
+const mostOrders = await fetch(`${API}/getWhoPlacedTheMostOrders`).then((r) =>
+  r.json(),
+);
+const highestOrder = await fetch(`${API}/getWhoHasTheHighestOrderValue`).then(
+  (r) => r.json(),
+);
+const mostItems = await fetch(`${API}/getMostProductItemsOrdered`).then((r) =>
+  r.json(),
+);
+
+// ===== TABLES =====
+const bestProducts = await fetch(`${API}/get10BestSellingProducts`).then((r) =>
+  r.json(),
+);
+const monthlyProfit = await fetch(
+  `${API}/getMonthlySalesProfitOfPreviousYearProducts`,
+).then((r) => r.json());
+const monthlyQty = await fetch(
+  `${API}/getMonthlySalesFiguresInPreviousYearForTheProduct`,
+).then((r) => r.json());
+const customerOrders = await fetch(
+  `${API}/getLastYearCustomerMonthlyOrders`,
+).then((r) => r.json());
+const customerValues = await fetch(
+  `${API}/getMonthlyOrderValuePerCustomerLastYear`,
+).then((r) => r.json());
+const cashierServices = await fetch(
+  `${API}/getNumberOfCashierMonthlyServicesLastYear`,
+).then((r) => r.json());
+---
+
+<DashboardLayout title="Dashboard">
+  <main class="p-6 space-y-6">
+    <h2 class="text-2xl font-semibold">Dashboard</h2>
+
+    <!-- ================= CARDS (2x2) ================= -->
+    <div class="grid grid-cols-2 gap-4">
+      <div class="bg-white p-4 rounded-xl shadow">
+        <p class="text-gray-500 text-sm mb-2">Most Purchased Products</p>
+        {mostPurchased.map((item: any) => (
+          <div class="flex justify-between items-center border-b last:border-0 py-1">
+            <p class="font-semibold text-sm truncate">{item.PRODUCT}</p>
+            <p class="text-xs whitespace-nowrap ml-2">{item.JUMLAH} pcs</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="bg-white p-4 rounded-xl shadow">
+        <p class="text-gray-500 text-sm mb-2">Most Customers by Orders</p>
+        {mostOrders.map((item: any) => (
+          <div class="flex justify-between items-center border-b last:border-0 py-1">
+            <p class="font-semibold text-sm truncate">{item.CUSTOMER}</p>
+            <p class="text-xs whitespace-nowrap ml-2">{item.JUMLAH} orders</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="bg-white p-4 rounded-xl shadow">
+        <p class="text-gray-500 text-sm mb-2">Highest Order Value</p>
+        {highestOrder.map((item: any) => (
+          <div class="flex justify-between items-center border-b last:border-0 py-1">
+            <p class="font-semibold text-sm truncate">{item.CUSTOMER}</p>
+            <p class="text-xs whitespace-nowrap ml-2">Rp {item.NOMINAL}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="bg-white p-4 rounded-xl shadow">
+        <p class="text-gray-500 text-sm mb-2">Most Customers orders by Items</p>
+        {mostItems.map((item: any) => (
+          <div class="flex justify-between items-center border-b last:border-0 py-1">
+            <p class="font-semibold text-sm truncate">{item.CUSTOMER}</p>
+            <p class="text-xs whitespace-nowrap ml-2">{item.JUMLAH_ITEM} items</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- ================= TOP 10 PRODUCTS ================= -->
+    <div class="bg-white rounded-xl shadow p-4">
+      <h3 class="font-semibold mb-2">Top 10 Best Selling Products</h3>
+      <table class="w-full text-sm">
+        <thead class="border-b text-gray-500">
+          <tr><th>Product</th><th class="text-right">Qty</th></tr>
+        </thead>
+        <tbody>
+          {
+            bestProducts.map((item: { PRODUCT: unknown; JUMLAH: unknown; }) => (
+              <tr class="border-b last:border-0">
+                <td>{item.PRODUCT}</td>
+                <td class="text-right">{item.JUMLAH}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ================= MONTHLY PROFIT ================= -->
+    <div class="bg-white rounded-xl shadow p-4 overflow-x-auto">
+      <h3 class="font-semibold mb-2">Monthly Sales Profit (2025)</h3>
+      <table class="w-full text-xs">
+        <thead class="border-b">
+          <tr>
+            <th>Product</th>
+            <th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>Mei</th><th
+              >Jun</th
+            >
+            <th>Jul</th><th>Agu</th><th>Sep</th><th>Okt</th><th>Nov</th><th
+              >Des</th
+            ><th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            monthlyProfit.map((item:any) => (
+              <tr class="border-b last:border-0">
+                <td>{item.PRODUCT_NAME}</td>
+                <>
+                  <td>{item.JANUARI ?? 0}</td>
+                  <td>{item.FEBRUARI ?? 0}</td>
+                  <td>{item.MARET ?? 0}</td>
+                </>
+                <>
+                  <td>{item.APRIL ?? 0}</td>
+                  <td>{item.MEI ?? 0}</td>
+                  <td>{item.JUNI ?? 0}</td>
+                </>
+                <>
+                  <td>{item.JULI ?? 0}</td>
+                  <td>{item.AGUSTUS ?? 0}</td>
+                  <td>{item.SEPTEMBER ?? 0}</td>
+                </>
+                <>
+                  <td>{item.OKTOBER ?? 0}</td>
+                  <td>{item.NOVEMBER ?? 0}</td>
+                  <td>{item.DESEMBER ?? 0}</td>
+                  <td>{item.TOTAL ?? 0}</td>
+                </>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ================= MONTHLY QTY ================= -->
+    <div class="bg-white rounded-xl shadow p-4 overflow-x-auto">
+      <h3 class="font-semibold mb-2">Monthly Sales Quantity (2025)</h3>
+      <table class="w-full text-xs">
+        <thead class="border-b">
+          <tr>
+            <th>Product</th>
+            <th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>Mei</th><th
+              >Jun</th
+            >
+            <th>Jul</th><th>Agu</th><th>Sep</th><th>Okt</th><th>Nov</th><th
+              >Des</th
+            >
+          </tr>
+        </thead>
+        <tbody>
+          {
+            monthlyQty.map((item:any) => (
+              <tr class="border-b last:border-0">
+                <td>{item.PRODUCT_NAME}</td>
+                <>
+                  <td>{item.JANUARI ?? 0}</td>
+                  <td>{item.FEBRUARI ?? 0}</td>
+                  <td>{item.MARET ?? 0}</td>
+                </>
+                <>
+                  <td>{item.APRIL ?? 0}</td>
+                  <td>{item.MEI ?? 0}</td>
+                  <td>{item.JUNI ?? 0}</td>
+                </>
+                <>
+                  <td>{item.JULI ?? 0}</td>
+                  <td>{item.AGUSTUS ?? 0}</td>
+                  <td>{item.SEPTEMBER ?? 0}</td>
+                </>
+                <>
+                  <td>{item.OKTOBER ?? 0}</td>
+                  <td>{item.NOVEMBER ?? 0}</td>
+                  <td>{item.DESEMBER ?? 0}</td>
+                </>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ================= CUSTOMER ORDER COUNT ================= -->
+    <div class="bg-white rounded-xl shadow p-4 overflow-x-auto">
+      <h3 class="font-semibold mb-2">Customer Monthly Orders (2025)</h3>
+      <table class="w-full text-xs">
+        <thead class="border-b">
+          <tr>
+            <th>Customer</th>
+            <th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>Mei</th><th
+              >Jun</th
+            >
+            <th>Jul</th><th>Agu</th><th>Sep</th><th>Okt</th><th>Nov</th><th
+              >Des</th
+            >
+          </tr>
+        </thead>
+        <tbody>
+          {
+            customerOrders.map((item:any) => (
+              <tr class="border-b last:border-0">
+                <td>{item.cust_name}</td>
+                <>
+                  <td>{item.januari}</td>
+                  <td>{item.februari}</td>
+                  <td>{item.maret}</td>
+                </>
+                <>
+                  <td>{item.april}</td>
+                  <td>{item.mei}</td>
+                  <td>{item.juni}</td>
+                </>
+                <>
+                  <td>{item.juli}</td>
+                  <td>{item.agustus}</td>
+                  <td>{item.september}</td>
+                </>
+                <>
+                  <td>{item.oktober}</td>
+                  <td>{item.november}</td>
+                  <td>{item.desember}</td>
+                </>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ================= CUSTOMER ORDER VALUE ================= -->
+    <div class="bg-white rounded-xl shadow p-4 overflow-x-auto">
+      <h3 class="font-semibold mb-2">Customer Monthly Order Value (2025)</h3>
+      <table class="w-full text-xs">
+        <thead class="border-b">
+          <tr>
+            <th>Customer</th>
+            <th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>Mei</th><th
+              >Jun</th
+            >
+            <th>Jul</th><th>Agu</th><th>Sep</th><th>Okt</th><th>Nov</th><th
+              >Des</th
+            >
+          </tr>
+        </thead>
+        <tbody>
+          {
+            customerValues.map((item:any) => (
+              <tr class="border-b last:border-0">
+                <td>{item.cust_name}</td>
+                <>
+                  <td>{item.januari ?? 0}</td>
+                  <td>{item.februari ?? 0}</td>
+                  <td>{item.maret ?? 0}</td>
+                </>
+                <>
+                  <td>{item.april ?? 0}</td>
+                  <td>{item.mei ?? 0}</td>
+                  <td>{item.juni ?? 0}</td>
+                </>
+                <>
+                  <td>{item.juli ?? 0}</td>
+                  <td>{item.agustus ?? 0}</td>
+                  <td>{item.september ?? 0}</td>
+                </>
+                <>
+                  <td>{item.oktober ?? 0}</td>
+                  <td>{item.november ?? 0}</td>
+                  <td>{item.desember ?? 0}</td>
+                </>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ================= CASHIER SERVICES ================= -->
+    <div class="bg-white rounded-xl shadow p-4 overflow-x-auto">
+      <h3 class="font-semibold mb-2">Cashier Monthly Services (2025)</h3>
+      <table class="w-full text-xs">
+        <thead class="border-b">
+          <tr>
+            <th>Cashier</th>
+            <th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>Mei</th><th
+              >Jun</th
+            >
+            <th>Jul</th><th>Agu</th><th>Sep</th><th>Okt</th><th>Nov</th><th
+              >Des</th
+            >
+          </tr>
+        </thead>
+        <tbody>
+          {
+            cashierServices.map((item:any) => (
+              <tr class="border-b last:border-0">
+                <td>{item.username}</td>
+                <>
+                  <td>{item.januari}</td>
+                  <td>{item.februari}</td>
+                  <td>{item.maret}</td>
+                </>
+                <>
+                  <td>{item.april}</td>
+                  <td>{item.mei}</td>
+                  <td>{item.juni}</td>
+                </>
+                <>
+                  <td>{item.juli}</td>
+                  <td>{item.agustus}</td>
+                  <td>{item.september}</td>
+                </>
+                <>
+                  <td>{item.oktober}</td>
+                  <td>{item.november}</td>
+                  <td>{item.desember}</td>
+                </>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </main>
+</DashboardLayout>

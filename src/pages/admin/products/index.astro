@@ -1,0 +1,492 @@
+---
+import DashboardLayout from "../../../layouts/admin.astro";
+
+let products = [];
+let categories = [];
+try {
+  const res = await fetch("http://127.0.0.1:3000/products");
+  if (res.ok) products = await res.json();
+} catch (e) {
+  console.error(e);
+}
+
+try {
+  const res = await fetch("http://127.0.0.1:3000/categories");
+  if (res.ok) categories = await res.json();
+} catch (e) {
+  console.error(e);
+}
+
+// Calculate summary
+const totalProducts = products.length;
+const totalCategories = categories.length;
+
+// Helper function to get status
+function getStatus(stock: any) {
+  if (stock === 0) return { text: "Habis", color: "bg-red-100 text-red-700" };
+  if (stock <= 20) return { text: "Menipis", color: "bg-orange-100 text-orange-700" };
+  return { text: "Aktif", color: "bg-green-100 text-green-700" };
+}
+
+// Format price
+function formatPrice(price: any) {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    minimumFractionDigits: 0
+  }).format(price);
+}
+---
+
+<DashboardLayout title="Manajemen Produk">
+  <div class="p-8">
+    <!-- Header Section -->
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-900 mb-2">Manajemen Produk</h1>
+      <p class="text-sm text-gray-600">Kelola dan pantau semua produk di toko Anda.</p>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <div class="bg-white rounded-lg p-6 border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600 mb-1">Total Produk</p>
+            <p class="text-3xl font-bold text-gray-900">{totalProducts}</p>
+          </div>
+          <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+            <i class="fa-solid fa-box text-blue-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg p-6 border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600 mb-1">Kategori</p>
+            <p class="text-3xl font-bold text-gray-900">{totalCategories}</p>
+          </div>
+          <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+            <i class="fa-solid fa-check text-green-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="bg-white rounded-lg p-4 border border-gray-200 mb-6">
+      <div class="flex flex-col md:flex-row gap-4">
+        <div class="flex-1">
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Cari nama produk, SKU, atau kategori"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+        <select
+          id="categoryFilter"
+          class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">Semua Kategori</option>
+          {categories.map((cat: any) => (
+            <option value={cat.CATEGORY_ID}>{cat.CATEGORY}</option>
+          ))}
+        </select>
+        <button
+          class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 flex items-center gap-2"
+        >
+          <i class="fa-solid fa-filter text-sm"></i>
+          <span>Filter Lanjutan</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="flex justify-between items-center mb-4">
+      <div class="text-sm text-gray-600">
+        Menampilkan <span id="showingCount">{products.length}</span> hasil
+      </div>
+      <button
+        onclick="openAddModal()"
+        class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 flex items-center gap-2"
+      >
+        <i class="fa-solid fa-plus"></i>
+        <span>+ Produk Baru</span>
+      </button>
+    </div>
+
+    <!-- Products Table -->
+    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+      <table class="w-full">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">INFO PRODUK</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">KATEGORI</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">HARGA</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">STOK</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">STATUS</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-700 uppercase tracking-wider">AKSI</th>
+          </tr>
+        </thead>
+        <tbody id="productsTableBody" class="bg-white divide-y divide-gray-200">
+          {products.map((product: any) => {
+            const status = getStatus(product.STOCK || 0);
+            return (
+              <tr class="hover:bg-gray-50" data-category-id={product.CATEGORY_ID}>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                      <i class="fa-solid fa-box text-blue-600"></i>
+                    </div>
+                    <div>
+                      <div class="text-sm font-medium text-gray-900">{product.PRODUCT_NAME}</div>
+                      <div class="text-xs text-gray-500">ID: {product.PRODUCT_ID}</div>
+                    </div>
+                  </div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="text-sm text-gray-900">{product.category_name || '-'}</span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="text-sm font-medium text-gray-900">{formatPrice(product.PRICE || 0)}</span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class="text-sm text-gray-900">{product.STOCK || 0} Pcs</span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span class={`px-2 py-1 text-xs font-medium rounded-full ${status.color}`}>
+                    {status.text}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <button
+                    onclick={`openEditModal('${product.PRODUCT_ID}')`}
+                    class="text-blue-600 hover:text-blue-900 mr-4"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onclick={`deleteProduct('${product.PRODUCT_ID}')`}
+                    class="text-red-600 hover:text-red-900"
+                  >
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="mt-4 text-sm text-gray-600 text-center">
+      Menampilkan 1-{products.length} dari {products.length} hasil
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal" class="hidden fixed inset-0 bg-black/40 z-50 items-center justify-center">
+    <form id="productForm" class="bg-white p-6 rounded-lg w-full max-w-md space-y-4 max-h-[90vh] overflow-y-auto">
+      <input type="hidden" id="mode" />
+      <input type="hidden" id="productId" />
+
+      <h2 class="text-xl font-bold mb-4" id="modalTitle">Tambah Produk</h2>
+
+      <input
+        id="product_id_input"
+        type="text"
+        placeholder="ID Produk (kosongkan untuk auto-generate)"
+        class="border p-2 w-full rounded"
+      />
+
+      <input
+        id="product_name"
+        placeholder="Nama Produk"
+        class="border p-2 w-full rounded"
+        required
+      />
+
+      <select
+        id="category_id"
+        class="border p-2 w-full rounded"
+        required
+      >
+        <option value="">Pilih Kategori</option>
+        {categories.map((cat: any) => (
+          <option value={cat.CATEGORY_ID}>{cat.CATEGORY}</option>
+        ))}
+      </select>
+
+      <input
+        id="price"
+        type="number"
+        placeholder="Harga"
+        class="border p-2 w-full rounded"
+        required
+        min="0"
+      />
+
+      <input
+        id="stock"
+        type="number"
+        placeholder="Stok"
+        class="border p-2 w-full rounded"
+        required
+        min="0"
+      />
+
+      <div class="flex justify-end gap-2 pt-4">
+        <button type="button" onclick="closeModal()" class="px-4 py-2 border rounded hover:bg-gray-50">
+          Batal
+        </button>
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+          Simpan
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const modal = document.getElementById("modal") as HTMLElement | null;
+    const form = document.getElementById("productForm") as HTMLFormElement | null;
+    const searchInput = document.getElementById("searchInput") as HTMLInputElement | null;
+    const categoryFilter = document.getElementById("categoryFilter") as HTMLSelectElement | null;
+    const productsTableBody = document.getElementById("productsTableBody") as HTMLElement | null;
+
+    if (!modal || !form || !searchInput || !categoryFilter || !productsTableBody) {
+      console.error("Some required elements not found");
+    } else {
+      // Filter products
+      function filterProducts() {
+        if (!productsTableBody || !searchInput || !categoryFilter) return;
+        const searchTerm = searchInput.value.toLowerCase();
+        const categoryId = categoryFilter.value;
+        const rows = productsTableBody.querySelectorAll("tr");
+        let visibleCount = 0;
+
+        rows.forEach((row) => {
+          const productName = row.querySelector("td:first-child .text-sm")?.textContent?.toLowerCase() || "";
+          const productCategory = row.querySelector("td:nth-child(2)")?.textContent || "";
+          const rowCategoryId = row.getAttribute("data-category-id") || "";
+
+          const matchesSearch = !searchTerm || productName.includes(searchTerm);
+          const matchesCategory = !categoryId || rowCategoryId === categoryId;
+
+          if (matchesSearch && matchesCategory) {
+            row.style.display = "";
+            visibleCount++;
+          } else {
+            row.style.display = "none";
+          }
+        });
+
+        const showingCount = document.getElementById("showingCount");
+        if (showingCount) {
+          showingCount.textContent = String(visibleCount);
+        }
+      }
+
+      searchInput.addEventListener("input", filterProducts);
+      categoryFilter.addEventListener("change", filterProducts);
+
+      function openAddModal() {
+        if (!modal || !form) return;
+        modal.classList.remove("hidden");
+        modal.style.display = "flex";
+        const modeInput = document.getElementById("mode") as HTMLInputElement | null;
+        const modalTitle = document.getElementById("modalTitle") as HTMLElement | null;
+        const productIdInput = document.getElementById("product_id_input") as HTMLInputElement | null;
+        
+        if (modeInput) modeInput.value = "add";
+        if (modalTitle) modalTitle.textContent = "Tambah Produk";
+        if (productIdInput) {
+          productIdInput.disabled = false;
+          productIdInput.value = "";
+        }
+        form.reset();
+      }
+
+      async function openEditModal(id: string) {
+        if (!modal || !form) return;
+        modal.classList.remove("hidden");
+        modal.style.display = "flex";
+        const modeInput = document.getElementById("mode") as HTMLInputElement | null;
+        const modalTitle = document.getElementById("modalTitle") as HTMLElement | null;
+        const productId = document.getElementById("productId") as HTMLInputElement | null;
+        const productIdInput = document.getElementById("product_id_input") as HTMLInputElement | null;
+        
+        if (modeInput) modeInput.value = "edit";
+        if (modalTitle) modalTitle.textContent = "Edit Produk";
+        if (productId) productId.value = id;
+        if (productIdInput) {
+          productIdInput.disabled = true;
+          productIdInput.value = id;
+        }
+
+        try {
+          const res = await fetch(`http://127.0.0.1:3000/products/${id}`);
+          if (res.ok) {
+            const product = await res.json();
+            const productIdInputEl = document.getElementById("product_id_input") as HTMLInputElement | null;
+            const productNameEl = document.getElementById("product_name") as HTMLInputElement | null;
+            const categoryIdEl = document.getElementById("category_id") as HTMLSelectElement | null;
+            const priceEl = document.getElementById("price") as HTMLInputElement | null;
+            const stockEl = document.getElementById("stock") as HTMLInputElement | null;
+            
+            if (productIdInputEl) productIdInputEl.value = product.PRODUCT_ID || id;
+            if (productNameEl) productNameEl.value = product.PRODUCT_NAME || '';
+            if (categoryIdEl) categoryIdEl.value = product.CATEGORY_ID || '';
+            if (priceEl) priceEl.value = product.PRICE || '';
+            if (stockEl) stockEl.value = product.STOCK || '';
+          } else {
+            alert("Failed to fetch product data");
+            closeModal();
+          }
+        } catch (e) {
+          console.error(e);
+          alert("Error fetching product data");
+          closeModal();
+        }
+      }
+
+      function closeModal() {
+        if (!modal || !form) return;
+        modal.classList.add("hidden");
+        modal.style.display = "none";
+        form.reset();
+      }
+
+      form.addEventListener("submit", async (e) => {
+        if (!form) return;
+        e.preventDefault();
+
+        const modeInput = document.getElementById("mode") as HTMLInputElement | null;
+        const productIdInput = document.getElementById("productId") as HTMLInputElement | null;
+        const productIdInputField = document.getElementById("product_id_input") as HTMLInputElement | null;
+        const productNameEl = document.getElementById("product_name") as HTMLInputElement | null;
+        const categoryIdEl = document.getElementById("category_id") as HTMLSelectElement | null;
+        const priceEl = document.getElementById("price") as HTMLInputElement | null;
+        const stockEl = document.getElementById("stock") as HTMLInputElement | null;
+
+        if (!modeInput || !productIdInput || !productIdInputField || !productNameEl || !categoryIdEl || !priceEl || !stockEl) {
+          alert("Form elements not found");
+          return;
+        }
+
+        const mode = modeInput.value;
+        const id = productIdInput.value;
+        const product_id_input = productIdInputField.value.trim();
+        const product_name = productNameEl.value.trim();
+        const category_id = categoryIdEl.value;
+        const price = priceEl.value;
+        const stock = stockEl.value;
+
+        if (!product_name || !category_id || !price || !stock) {
+          alert("Semua field harus diisi");
+          return;
+        }
+
+        const now = new Date().toISOString().split('T')[0];
+        const payload: any = {
+          name: product_name,  // Controller mengharapkan 'name' bukan 'product_name'
+          category_id: category_id,
+          price: parseInt(price),
+          stock: parseInt(stock),
+          updated_at: now,
+          updated_by: "admin"
+        };
+
+        if (mode === "add") {
+          payload.created_at = now;
+          payload.created_by = "admin";
+          // Note: product_id tidak dikirim karena controller tidak menerimanya
+          // ID akan auto-generate oleh database
+        }
+
+        console.log("Sending payload:", payload);
+
+        const url = mode === "edit"
+          ? `http://127.0.0.1:3000/products/${id}`
+          : "http://127.0.0.1:3000/products";
+
+        const method = mode === "edit" ? "PUT" : "POST";
+
+        try {
+          console.log("Sending request to:", url, "Method:", method);
+          const res = await fetch(url, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          console.log("Response status:", res.status, res.statusText);
+
+          const responseText = await res.text();
+          console.log("Response text (first 200 chars):", responseText.substring(0, 200));
+
+          let data: any;
+          const contentType = res.headers.get("content-type") || "";
+
+          if (contentType.includes("application/json") || responseText.trim().startsWith("{")) {
+            try {
+              data = JSON.parse(responseText);
+              console.log("Parsed JSON data:", data);
+            } catch (jsonError) {
+              console.error("Failed to parse JSON:", jsonError);
+              alert("Server error: Invalid JSON response. Check console for details.");
+              return;
+            }
+          } else {
+            console.error("Server returned HTML instead of JSON:", responseText);
+            alert("Server error: " + res.status + " " + res.statusText + "\n\nCheck server console for details.");
+            return;
+          }
+
+          if (!res.ok) {
+            console.error("Server returned error. Status:", res.status);
+            console.error("Error data:", data);
+            const errorMsg = data?.message || data?.error || `Server error (${res.status}): ${res.statusText}`;
+            alert(errorMsg);
+            return;
+          }
+
+          console.log("Success! Reloading page...");
+          alert("Data berhasil disimpan!");
+          location.reload();
+        } catch (error: unknown) {
+          console.error("Fetch error:", error);
+          const errorMessage = error instanceof Error ? error.message : "Unknown error";
+          alert("Network error: " + errorMessage);
+        }
+      });
+
+      async function deleteProduct(id: string) {
+        if (!confirm("Hapus produk ini?")) return;
+        try {
+          const res = await fetch(`http://127.0.0.1:3000/products/${id}`, {
+            method: "DELETE"
+          });
+          if (res.ok) {
+            alert("Produk berhasil dihapus!");
+            location.reload();
+          } else {
+            const data = await res.json();
+            alert(data.message || "Gagal menghapus produk");
+          }
+        } catch (e) {
+          console.error(e);
+          alert("Error menghapus produk");
+        }
+      }
+
+      // Assign to window for global access
+      (window as any).openAddModal = openAddModal;
+      (window as any).openEditModal = openEditModal;
+      (window as any).closeModal = closeModal;
+      (window as any).deleteProduct = deleteProduct;
+    }
+  </script>
+</DashboardLayout>
+

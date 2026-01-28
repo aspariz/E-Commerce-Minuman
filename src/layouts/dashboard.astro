@@ -1,0 +1,292 @@
+---
+import "../styles/global.css";
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="Aeris - Toko Minuman Segar dan Berkualitas"
+        />
+        <title>Aeris - Crafted Fresh Taste</title>
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        />
+
+        <style>
+            @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap");
+            html {
+                scroll-behavior: smooth;
+            }
+            body {
+                font-family: "Inter", sans-serif;
+            }
+        </style>
+    </head>
+    <body class="bg-white text-gray-800 antialiased">
+        <header
+            class="sticky top-0 z-50 bg-black mx-auto px-4 py-2 flex flex-col md:flex-row items-center justify-between"
+        >
+            <div
+                class="container mx-auto px-4 py-2 flex flex-col md:flex-row items-center justify-between"
+            >
+                <div class="mb-2 md:mb-0">
+                    <a
+                        href="/"
+                        class="text-xl font-black tracking-tighter uppercase select-none text-white"
+                        >AERIS</a   
+                    >
+                </div>
+
+                <nav
+                    class="hidden md:flex space-x-6 text-xs font-medium text-gray-300"
+                >
+                    <a href="/#categories" id="categories-nav-link" class="hover:text-white transition-colors"
+                        >Categories</a
+                    >
+                    <a href="/#new-arrivals" id="new-arrivals-nav-link" class="hover:text-white transition-colors"
+                        >All Products</a
+                    >
+                    
+                </nav>
+
+                <div
+                    class="flex items-center space-x-4 w-full md:w-auto justify-center md:justify-end"
+                >
+                    <div class="relative w-full md:w-56">
+                        <input
+                            type="text"
+                            id="search-input"
+                            placeholder="Search..."
+                            class="w-full bg-gray-800 text-white text-xs rounded-full px-3 py-1.5 pl-8 focus:outline-none focus:ring-2 focus:ring-gray-600 transition"
+                        />
+                        <i
+                            class="fas fa-search absolute left-2.5 top-2 text-gray-400 text-xs"
+                        ></i>
+                    </div>
+
+                    <div class="flex space-x-3 text-gray-300">
+                        <a href="#" aria-label="Cart" class="hover:text-white"
+                            ><i class="fas fa-shopping-cart text-base"></i></a
+                        >
+                        <a
+                            href="/admin/dashboard"
+                            aria-label="Profile"
+                            class="hover:text-white"
+                            ><i class="fas fa-user text-base"></i></a
+                        >
+                    </div>
+                </div>
+            </div>
+        </header>
+        <main>
+            <slot />
+        </main>
+        <footer class="bg-gray-50 pb-10 border-t border-gray-200 pt-30">
+            <div class="container mx-auto px-4 mb-16 relative -mt-24">
+                <div
+                    class="bg-black text-white rounded-4xl p-10 md:p-14 shadow-2xl flex flex-col md:flex-row items-center justify-between"
+                >
+                    <div class="mb-6 md:mb-0 w-full md:w-1/2">
+                        <h3
+                            class="text-3xl md:text-4xl font-black uppercase leading-tight mb-2"
+                        >
+                            Stay Upto Date About<br />Our Latest Offers
+                        </h3>
+                    </div>
+
+                    <div class="w-full md:w-auto flex flex-col space-y-4">
+                        <form
+                            class="flex items-center bg-white rounded-full p-2 w-full md:w-96"
+                        >
+                            <i class="fas fa-envelope text-gray-400 ml-4"></i>
+                            <input
+                                type="email"
+                                placeholder="Enter your email address"
+                                class="grow bg-transparent border-none outline-none text-black px-4 py-2"
+                                required
+                            />
+                        </form>
+                        <button
+                            class="bg-white text-black font-bold rounded-full py-3 px-6 hover:bg-gray-200 transition shadow-lg w-full"
+                        >
+                            Subscribe to Newsletter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div
+                class="container mx-auto px-4 grid grid-cols-2 md:grid-cols-5 gap-10 text-sm pt-12"
+            >
+                <div class="col-span-2 md:col-span-2 pr-0 md:pr-10">
+                    <h4 class="font-black text-2xl mb-6 uppercase">AERIS</h4>
+                    <p class="text-gray-500 mb-6 leading-relaxed">
+                        We sell beverages that are crafted with care and served
+                        with balance. Bringing the freshest taste to your daily
+                        life.
+                    </p>
+                    <div class="flex space-x-3">
+                        <a
+                            href="#"
+                            aria-label="Twitter"
+                            class="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-black hover:text-white transition"
+                            ><i class="fab fa-twitter"></i></a
+                        >
+                        <a
+                            href="#"
+                            aria-label="Facebook"
+                            class="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-black hover:text-white transition"
+                            ><i class="fab fa-facebook-f"></i></a
+                        >
+                        <a
+                            href="#"
+                            aria-label="Instagram"
+                            class="w-10 h-10 rounded-full border border-gray-300 flex items-center justify-center hover:bg-black hover:text-white transition"
+                            ><i class="fab fa-instagram"></i></a
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <h5 class="font-bold mb-6 uppercase tracking-wider">
+                        Company
+                    </h5>
+                    <ul class="space-y-4 text-gray-500 font-medium">
+                        <li>
+                            <a href="#" class="hover:text-black transition"
+                                >About</a>
+                        </li>
+                        <li>
+                            <a href="#" class="hover:text-black transition"
+                                >Features</a>
+                        </li>
+                        <li>
+                            <a href="#" class="hover:text-black transition"
+                                >Works</a>
+                        </li>
+                        <li>
+                            <a href="#" class="hover:text-black transition"
+                                >Career</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h5 class="font-bold mb-6 uppercase tracking-wider">
+                        Help
+                    </h5>
+                    <ul class="space-y-4 text-gray-500 font-medium">
+                        <li>
+                            <a href="#" class="hover:text-black transition"
+                                >Customer Support</a>
+                        </li>
+                        <li>
+                            <a href="#" class="hover:text-black transition"
+                                >Delivery Details</a>
+                        </li>
+                        <li>
+                            <a href="#" class="hover:text-black transition"
+                                >Terms & Conditions</a>
+                        </li>
+                        <li>
+                            <a href="#" class="hover:text-black transition"
+                                >Privacy Policy</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h5 class="font-bold mb-6 uppercase tracking-wider">FAQ</h5>
+                    <ul class="space-y-4 text-gray-500 font-medium">
+                        <li>
+                            <a href="#" class="hover:text-black transition"
+                                >Account</a>
+                        </li>
+                        <li>
+                            <a href="#" class="hover:text-black transition"
+                                >Manage Deliveries</a>
+                        </li>
+                        <li>
+                            <a href="#" class="hover:text-black transition"
+                                >Orders</a>
+                        </li>
+                        <li>
+                            <a href="#" class="hover:text-black transition"
+                                >Payments</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div
+                class="container mx-auto px-4 mt-16 pt-8 border-t border-gray-200 flex flex-col md:flex-row justify-between items-center text-xs text-gray-400"
+            >
+                <p>Aeris © 2026, All Rights Reserved</p>
+                <div class="flex space-x-4 mt-4 md:mt-0 text-xl text-gray-300">
+                    <i class="fab fa-cc-visa hover:text-gray-500 transition"
+                    ></i>
+                    <i
+                        class="fab fa-cc-mastercard hover:text-gray-500 transition"
+                    ></i>
+                    <i class="fab fa-cc-paypal hover:text-gray-500 transition"
+                    ></i>
+                    <i class="fab fa-apple-pay hover:text-gray-500 transition"
+                    ></i>
+                </div>
+            </div>
+        </footer>
+        <script>
+            // Handle search input
+            document.addEventListener('DOMContentLoaded', () => {
+                const searchInput = document.getElementById('search-input') as HTMLInputElement;
+                if (searchInput) {
+                    searchInput.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            const searchQuery = searchInput.value.trim();
+                            if (searchQuery) {
+                                window.location.href = `/search?q=${encodeURIComponent(searchQuery)}`;
+                            }
+                        }
+                    });
+
+                    // Also handle click on search icon if needed
+                    const searchIcon = searchInput.parentElement?.querySelector('.fa-search') as HTMLElement;
+                    if (searchIcon) {
+                        searchIcon.style.cursor = 'pointer';
+                        searchIcon.addEventListener('click', () => {
+                            const searchQuery = searchInput.value.trim();
+                            if (searchQuery) {
+                                window.location.href = `/search?q=${encodeURIComponent(searchQuery)}`;
+                            }
+                        });
+                    }
+                }
+
+                // Handle Categories navigation link intelligently
+                const categoriesLink = document.getElementById('categories-nav-link');
+                if (categoriesLink) {
+                    categoriesLink.addEventListener('click', (e) => {
+                        const currentPath = window.location.pathname;
+                        
+                        // If we're already on the home page, scroll to the section instead of navigating
+                        if (currentPath === '/' || currentPath === '/index.html' || currentPath === '/index') {
+                            e.preventDefault();
+                            const categoriesSection = document.getElementById('categories');
+                            if (categoriesSection) {
+                                categoriesSection.scrollIntoView({ behavior: 'smooth' });
+                            }
+                        }
+                        // Otherwise, let the default behavior happen (navigate to /#categories)
+                        // This will take users from any other page to the home page and scroll to the section
+                    });
+                }
+            });
+        </script>
+    </body>
+</html>

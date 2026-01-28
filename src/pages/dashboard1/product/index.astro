@@ -1,0 +1,275 @@
+---
+import Dashboard from "../../../layouts/dashboard.astro";
+
+// Get product ID from URL
+const url = new URL(Astro.request.url);
+const productId = url.searchParams.get("id");
+
+let products: any[] = [];
+let categories: any[] = [];
+let selectedProduct: any = null;
+let relatedProducts: any[] = [];
+
+// Fetch products
+try {
+    const res = await fetch("http://127.0.0.1:3000/products");
+    if (res.ok) products = await res.json();
+} catch (e) {
+    console.error("Error fetching products:", e);
+}
+
+// Fetch categories
+try {
+    const res = await fetch("http://127.0.0.1:3000/categories");
+    if (res.ok) categories = await res.json();
+} catch (e) {
+    console.error("Error fetching categories:", e);
+}
+
+// Get selected product
+if (productId) {
+    selectedProduct = products.find((prod: any) => prod.PRODUCT_ID == productId);
+}
+
+// If no product found, get first product as default
+if (!selectedProduct && products.length > 0) {
+    selectedProduct = products[0];
+}
+
+// Get related products (same category, different product)
+if (selectedProduct) {
+    relatedProducts = products
+        .filter(
+            (prod: any) =>
+                prod.CATEGORY_ID === selectedProduct.CATEGORY_ID &&
+                prod.PRODUCT_ID !== selectedProduct.PRODUCT_ID,
+        )
+        .slice(0, 4);
+}
+
+// Get category name
+function getCategoryName(categoryId: any) {
+    const cat = categories.find((cat: any) => cat.CATEGORY_ID == categoryId);
+    return cat ? cat.CATEGORY : "Produk";
+}
+
+// Format price
+function formatPrice(price: any) {
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0,
+    }).format(price);
+}
+---
+
+<Dashboard>
+    <body>
+        <main class="max-w-7xl mx-auto px-4 py-8 font-sans">
+            <nav class="text-sm text-gray-500 mb-8">
+                <a
+                    href="/dashboard1/categories"
+                    class="hover:text-black transition">Categories</a
+                > &gt;
+                {
+                    
+                    selectedProduct && (
+                        <>
+                        
+                            <span>
+                                {" "}
+                                {getCategoryName(
+                                    selectedProduct.CATEGORY_ID,
+                                )}{" "}
+                                &gt;{" "}
+                            </span>
+                            <span>{selectedProduct.PRODUCT_NAME}</span>
+                        </>
+                    )
+                }
+            </nav>
+
+            {
+                selectedProduct ? (
+                    <>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-20">
+                            <div class="bg-gray-100 rounded-2xl flex items-center justify-center p-12">
+                                <img
+                                    src={
+                                        selectedProduct.IMAGE_URL ||
+                                        "https://via.placeholder.com/500"
+                                    }
+                                    alt={selectedProduct.PRODUCT_NAME}
+                                    class="max-h-96 object-contain"
+                                />
+                            </div>
+
+                            <div class="flex flex-col">
+                                <h1 class="text-4xl font-black uppercase italic mb-2 tracking-tighter">
+                                    {selectedProduct.PRODUCT_NAME}
+                                </h1>
+
+                                <div class="flex items-center gap-2 mb-4">
+                                    <div class="flex text-yellow-400">
+                                        <span>★</span>
+                                        <span>★</span>
+                                        <span>★</span>
+                                        <span>★</span>
+                                        <span>★</span>
+                                    </div>
+                                    <span class="text-gray-500 text-sm">
+                                        5.0/5
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center gap-4 mb-6">
+                                    <span
+                                        id="current-price"
+                                        class="text-3xl font-bold"
+                                    >
+                                        {formatPrice(selectedProduct.PRICE)}
+                                    </span>
+                                    {selectedProduct.STOCK <= 0 && (
+                                        <span class="bg-red-100 text-red-500 px-2 py-1 rounded-full text-xs font-bold">
+                                            Out of Stock
+                                        </span>
+                                    )}
+                                    {selectedProduct.STOCK > 0 &&
+                                        selectedProduct.STOCK <= 10 && (
+                                            <span class="bg-orange-100 text-orange-500 px-2 py-1 rounded-full text-xs font-bold">
+                                                Limited Stock
+                                            </span>
+                                        )}
+                                </div>
+
+                                <p class="text-gray-600 mb-2 leading-relaxed">
+                                    <strong>SKU:</strong> {selectedProduct.SKU}
+                                </p>
+                                <p class="text-gray-600 mb-2 leading-relaxed">
+                                    <strong>Stock:</strong>{" "}
+                                    {selectedProduct.STOCK} unit
+                                </p>
+                                <p class="text-gray-600 mb-8 leading-relaxed">
+                                    {selectedProduct.DESCRIPTION ||
+                                        "Produk berkualitas tinggi untuk kebutuhan Anda."}
+                                </p>
+
+                                <hr class="mb-6 border-gray-200" />
+
+                                <div class="flex gap-4">
+                                    <div class="flex items-center bg-gray-100 rounded-full px-4 py-3 gap-6">
+                                        <button
+                                            id="minus-btn"
+                                            class="text-xl font-bold hover:text-red-500 transition-colors"
+                                        >
+                                            -
+                                        </button>
+                                        <span
+                                            id="quantity"
+                                            class="font-bold min-w-5 text-center"
+                                        >
+                                            1
+                                        </span>
+                                        <button
+                                            id="plus-btn"
+                                            class="text-xl font-bold hover:text-green-500 transition-colors"
+                                        >
+                                            +
+                                        </button>
+                                    </div>
+                                    <button
+                                        id="add-to-cart"
+                                        class="flex-1 bg-black text-white rounded-full py-3 font-bold hover:bg-gray-800 transition-colors disabled:bg-gray-400"
+                                        disabled={selectedProduct.STOCK <= 0}
+                                    >
+                                        {selectedProduct.STOCK <= 0
+                                            ? "Out of Stock"
+                                            : "Add to Cart"}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {relatedProducts.length > 0 && (
+                            <section class="mt-20">
+                                <h2 class="text-4xl font-black text-center mb-10 uppercase italic">
+                                    YOU MIGHT ALSO LIKE
+                                </h2>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                                    {relatedProducts.map((product: any) => (
+                                        <a
+                                            href={`/dashboard1/product/?id=${product.PRODUCT_ID}`}
+                                            class="group cursor-pointer block"
+                                        >
+                                            <div class="bg-gray-100 rounded-2xl p-6 mb-4 flex justify-center h-64 items-center overflow-hidden transition group-hover:bg-gray-200">
+                                                <img
+                                                    src={
+                                                        product.IMAGE_URL ||
+                                                        "https://via.placeholder.com/300"
+                                                    }
+                                                    alt={product.PRODUCT_NAME}
+                                                    class="group-hover:scale-105 transition-transform duration-300 h-40 object-contain"
+                                                />
+                                            </div>
+                                            <h3 class="font-bold text-sm mb-1 uppercase leading-tight">
+                                                {product.PRODUCT_NAME}
+                                            </h3>
+                                            <p class="font-bold text-gray-500">
+                                                {formatPrice(product.PRICE)}
+                                            </p>
+                                        </a>
+                                    ))}
+                                </div>
+                            </section>
+                        )}
+                    </>
+                ) : (
+                    <div class="text-center py-20">
+                        <i class="fa-solid fa-inbox text-gray-300 text-6xl mb-4" />
+                        <p class="text-gray-500 text-lg">
+                            Produk tidak ditemukan
+                        </p>
+                        <a
+                            href="/dashboard1/categories"
+                            class="text-blue-600 hover:text-blue-800 mt-4 inline-block"
+                        >
+                            Kembali ke Kategori
+                        </a>
+                    </div>
+                )
+            }
+        </main>
+
+        <script>
+            // Quantity buttons
+            const minusBtn = document.getElementById("minus-btn");
+            const plusBtn = document.getElementById("plus-btn");
+            const quantitySpan = document.getElementById("quantity");
+
+            if (minusBtn && quantitySpan) {
+                minusBtn.addEventListener("click", () => {
+                    let qty = parseInt(quantitySpan.textContent);
+                    if (qty > 1) {
+                        quantitySpan.textContent = (qty - 1).toString();
+                    }
+                });
+            }
+
+            if (plusBtn && quantitySpan) {
+                plusBtn.addEventListener("click", () => {
+                    let qty = parseInt(quantitySpan.textContent);
+                    quantitySpan.textContent = (qty + 1).toString();
+                });
+            }
+
+            // Add to cart
+            const addToCartBtn = document.getElementById("add-to-cart");
+            if (addToCartBtn && quantitySpan) {
+                addToCartBtn.addEventListener("click", () => {
+                    const quantity = parseInt(quantitySpan.textContent);
+                    alert(`${quantity} product(s) added to cart!`);
+                });
+            }
+        </script>
+    </body>
+</Dashboard>

@@ -1,0 +1,253 @@
+---
+export const prerender = false;
+import Dashboard from "../layouts/dashboard.astro";
+import sapi from "../assets/images/sapi.jpg";
+
+const resp = await fetch("http://localhost:3000/categories");
+const categories = await resp.json();
+
+const respProduct = await fetch("http://localhost:3000/products");
+const products = await respProduct.json();
+
+// Fetch top selling products - sorted by sales/transactions
+const respTopSelling = await fetch("http://localhost:3000/products");
+const topSellingData = await respTopSelling.json();
+const topSelling = topSellingData.slice(0, 4); // Get first 4 as top selling
+
+function getProductsByCategory(categoryId: any) {
+    return products.filter((p: any) => p.CATEGORY_ID == categoryId);
+}
+
+function formatPrice(price: any) {
+    return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0,
+    }).format(price);
+}
+---
+
+<Dashboard>
+    <body>
+        <main>
+            <section
+                class="relative container mx-auto px-5 py-6 md:py-21 mb-8 md:mb-15 flex flex-col-reverse md:flex-row items-center justify-between"
+            >
+                <div
+                    class="w-full md:w-1/2 space-y-4 text-center md:text-left z-10 md:pl-8"
+                >
+                    <h1
+                        class="text-4xl md:text-6xl font-black uppercase leading-none tracking-tight"
+                    >
+                        CRAFTED FRESH TASTE
+                    </h1>
+                    <p
+                        class="text-gray-600 text-lg md:text-xl md:max-w-md mx-auto md:mx-0"
+                    >
+                        Crafted with care, served with balance — the perfect
+                        drink for every moment.
+                    </p>
+                    <div class="pt-2 md:pl-2">
+                        <a
+                            href="#top-selling"
+                            class="inline-block bg-black text-white px-10 py-3 rounded-full font-bold hover:bg-gray-800 transition transform hover:scale-105 duration-200 shadow-lg"
+                        >
+                            Shop Now
+                        </a>
+                    </div>
+
+                    <div
+                        class="flex justify-center md:justify-start md:pl-2 space-x-8 md:space-x-10 pt-6 border-t border-transparent md:border-none"
+                    >
+                        <div>
+                            <span class="block text-2xl font-bold">20+</span>
+                            <span class="text-xs text-gray-500 font-medium"
+                                >Brands</span
+                            >
+                        </div>
+                        <div>
+                            <span class="block text-2xl font-bold">100+</span>
+                            <span class="text-xs text-gray-500 font-medium"
+                                >Products</span
+                            >
+                        </div>
+                        <div>
+                            <span class="block text-2xl font-bold">1000+</span>
+                            <span class="text-xs text-gray-500 font-medium"
+                                >Customers</span
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="w-full md:w-1/2 flex justify-center mb-6 md:mb-0 relative"
+                >
+                    <img
+                        src="/src/assets/images/image 20.png"
+                        alt="Fresh Splash Drink"
+                        class="w-50 p-0 max-w-xs md:max-w-md object-contain drop-shadow-2xl animate-pulse-slow"
+                    />
+                </div>
+            </section>
+
+            <section class="bg-black py-6 md:py-8">
+                <div class="container mx-auto px-4">
+                    <div
+                        class="flex flex-wrap justify-around items-center gap-6 md:gap-8"
+                    >
+                        <h3
+                            class="text-white font-bold text-base md:text-lg italic"
+                            style="font-family: serif; letter-spacing: 0.05em;"
+                        >
+                            Tehbotol
+                        </h3>
+                        <h3
+                            class="text-white font-bold text-base md:text-lg uppercase tracking-wide"
+                        >
+                            POCARI SWEAT
+                        </h3>
+                        <h3
+                            class="text-white font-bold text-base md:text-lg uppercase"
+                            style="font-family: serif;"
+                        >
+                            STARBUCKS
+                        </h3>
+                        <h3
+                            class="text-white font-bold text-base md:text-lg uppercase tracking-widest"
+                        >
+                            ULTRA MILK
+                        </h3>
+                        <h3
+                            class="text-white font-bold text-base md:text-lg italic"
+                            style="font-family: serif; letter-spacing: 0.02em;"
+                        >
+                            Coca-Cola
+                        </h3>
+                    </div>
+                </div>
+            </section>
+
+            <section id="new-arrivals" class="container mx-auto px-4 py-20">
+                <div class="text-center mb-12">
+                    <h2
+                        class="text-3xl md:text-4xl font-black uppercase tracking-wide"
+                    >
+                        New Arrivals
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+                    {
+                        products.slice(0, 8).map((prod: any) => (
+                            <a
+                                href={`/dashboard1/product/${prod.PRODUCT_ID}`}
+                                class="group cursor-pointer block"
+                            >
+                                <article class="group">
+                                    <div class="bg-gray-100 rounded-2xl p-6 h-64 flex items-center justify-center mb-4 transition group-hover:bg-gray-200">
+                                        <img
+                                            src="https://pngimg.com/uploads/cocacola/cocacola_PNG22.png"
+                                            alt={prod.PRODUCT_NAME}
+                                            class="h-40 object-contain group-hover:scale-110 transition duration-300"
+                                        />
+                                    </div>
+                                    <h3 class="font-bold text-sm md:text-base">
+                                        {prod.PRODUCT_NAME}
+                                    </h3>
+                                    <p class="text-gray-500 text-sm mt-1">
+                                        Rp {prod.PRICE}
+                                    </p>
+                                </article>
+                            </a>
+                        ))
+                    }
+                </div>
+
+                <div class="text-center mt-10">
+                    <a
+                        href="/dashboard1/allProducts/"
+                        class="inline-block border border-gray-300 px-8 py-2 rounded-full text-sm font-bold hover:bg-black hover:text-white transition"
+                    >
+                        View All Products
+                    </a>
+                </div>
+            </section>
+
+            <section id="top-selling" class="container mx-auto px-4 py-10">
+                <div class="text-center mb-12">
+                    <h2
+                        class="text-3xl md:text-4xl font-black uppercase tracking-wide"
+                    >
+                        Top Selling
+                    </h2>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8">
+                    {
+                        topSelling.map((prod: any) => (
+                            <a
+                                href={`/dashboard1/product/${prod.PRODUCT_ID}`}
+                                class="group cursor-pointer block"
+                            >
+                                <article class="group">
+                                    <div
+                                        class="bg-gray-100 rounded-2xl p-6 h-64 flex items-center justify-center mb-4 transition group-hover:bg-gray-200"
+                                    >
+                                        <img
+                                            src="https://pngimg.com/uploads/cocacola/cocacola_PNG22.png"
+                                            alt={prod.PRODUCT_NAME}
+                                            class="h-40 object-contain group-hover:scale-110 transition duration-300"
+                                        />
+                                    </div>
+                                    <h3 class="font-bold text-sm md:text-base">
+                                        {prod.PRODUCT_NAME}
+                                    </h3>
+                                    <p class="text-gray-500 text-sm mt-1">
+                                        Rp {prod.PRICE}
+                                    </p>
+                                </article>
+                            </a>
+                        ))
+                    }x
+                </div>
+            </section>
+
+            <section
+                id="categories"
+                class="bg-gray-50 py-20 mt-16 rounded-t-3xl md:rounded-t-[3rem]"
+            >
+                <div class="container mx-auto px-4 py-1">
+                    <h2
+                        class="text-3xl md:text-4xl font-black uppercase text-center mb-12"
+                    >
+                        Browse By Category
+                    </h2>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                        {
+                            categories.map((cat: any) => (
+                                <a
+                                    href={`/dashboard1/category/${cat.CATEGORY_ID}/`}
+                                    class="relative w-full h-48 md:h-64 rounded-3xl bg-white border border-gray-100 shadow-sm overflow-hidden mb-12 flex items-center px-10 hover:shadow-md transition"
+                                >
+                                    <h3 class="text-2xl md:text-2xl font-black text-gray-900 z-10">
+                                        {cat.CATEGORY}
+                                    </h3>
+                                    <div class="absolute right-0 top-0 h-full w-2/3 md:w-9/10 pointer-events-none">
+                                        <img
+                                            src="/src/assets/images/kopi.png"
+                                            class="w-full h-full object-cover opacity-90 mask-image-gradient"
+                                            style="-webkit-mask-image: linear-gradient(to right, transparent, black);"
+                                            alt={cat.CATEGORY}
+                                        />
+                                    </div>
+                                </a>
+                            ))
+                        }
+                    </div>
+                </div>
+            </section>
+        </main>
+    </body></Dashboard
+>

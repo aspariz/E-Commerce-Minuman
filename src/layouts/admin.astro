@@ -1,0 +1,203 @@
+---
+import "../styles/global.css";
+
+interface Props {
+    title?: string;
+    subtitle?: string;
+}
+
+const { title = "Dashboard Overview", subtitle } = Astro.props;
+
+// Get current date in Indonesian format
+const today = new Date();
+const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const dayName = days[today.getDay()];
+const dateString = `${dayName}, ${today.getDate()} ${months[today.getMonth()]} ${today.getFullYear()}`;
+
+// Get current pathname for active navigation
+const currentPath = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="id">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta
+            name="description"
+            content="AERIS Admin Dashboard - Kelola toko minuman Anda"
+        />
+        <title>{title} - AERIS Admin</title>
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        />
+        <style>
+            @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap");
+            html {
+                scroll-behavior: smooth;
+            }
+            body {
+                font-family: "Inter", sans-serif;
+            }
+        </style>
+    </head>
+    <body class="bg-[#F5F7FB] text-gray-900 antialiased">
+        <div class="min-h-screen bg-[#F5F7FB] text-gray-900 antialiased font-[Inter]">
+    <div class="min-h-screen flex">
+        <!-- Sidebar -->
+        <aside
+            class="w-64 bg-white border-r border-gray-200 flex flex-col px-6 pt-8 pb-6"
+        >
+            <div class="flex items-center gap-3 mb-10">
+                <div
+                    class="w-10 h-10 rounded-full bg-black text-white flex items-center justify-center text-xl font-black"
+                >
+                    A
+                </div>
+                <div>
+                    <p class="text-sm font-semibold tracking-tight">AERIS</p>
+                    <p class="text-xs text-gray-400">Admin 1</p>
+                </div>
+            </div>
+
+            <nav class="flex-1 space-y-1 text-sm font-medium">
+                <!-- Dashboard -->
+                <a
+                    href="/admin/dashboard"
+                    class={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
+                        currentPath === '/admin/dashboard' || currentPath === '/admin'
+                            ? 'bg-blue-50 text-blue-600'
+                            : 'text-gray-500 hover:bg-gray-50'
+                    }`}
+                >
+                    <i class="fa-solid fa-gauge-high text-sm"></i>
+                    <span>Dashboard</span>
+                </a>
+                
+                <!-- Laporan Transaksi -->
+                <a
+                    href="/admin/transaksi"
+                    class={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
+                        currentPath === '/admin/transaksi'
+                            ? 'bg-blue-50 text-blue-600'
+                            : 'text-gray-500 hover:bg-gray-50'
+                    }`}
+                >
+                    <i class="fa-solid fa-file-lines text-sm"></i>
+                    <span>Laporan Transaksi</span>
+                </a>
+                
+                <!-- Produk -->
+                <a
+                    href="/admin/products"
+                    class={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
+                        currentPath.startsWith('/admin/products')
+                            ? 'bg-blue-50 text-blue-600'
+                            : 'text-gray-500 hover:bg-gray-50'
+                    }`}
+                >
+                    <i class="fa-solid fa-box text-sm"></i>
+                    <span>Produk</span>
+                </a>
+                
+                <!-- Kategori Produk -->
+                <a
+                    href="/admin/categories"
+                    class={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
+                        currentPath.startsWith('/admin/categories')
+                            ? 'bg-blue-50 text-blue-600'
+                            : 'text-gray-500 hover:bg-gray-50'
+                    }`}
+                >
+                    <i class="fa-solid fa-layer-group text-sm"></i>
+                    <span>Kategori Produk</span>
+                </a>
+                
+                <!-- Customers -->
+                <a
+                    href="/admin/customers"
+                    class={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
+                        currentPath.startsWith('/admin/customers')
+                            ? 'bg-blue-50 text-blue-600'
+                            : 'text-gray-500 hover:bg-gray-50'
+                    }`}
+                >
+                    <i class="fa-solid fa-users text-sm"></i>
+                    <span>Customers</span>
+                </a>
+
+                <div class="mt-8 pt-6 border-t border-gray-100 space-y-1">
+                    <!-- Pengaturan -->
+                    <a
+                        href="/admin/settings"
+                        class={`flex items-center gap-3 px-3 py-2 rounded-xl transition-colors ${
+                            currentPath === '/admin/settings'
+                                ? 'bg-blue-50 text-blue-600'
+                                : 'text-gray-500 hover:bg-gray-50'
+                        }`}
+                    >
+                        <i class="fa-solid fa-gear text-sm"></i>
+                        <span>Pengaturan</span>
+                    </a>
+                    
+                    <!-- Keluar -->
+                    <a
+                        href="/"
+                        class="flex items-center gap-3 px-3 py-2 rounded-xl text-gray-500 hover:bg-gray-50 transition-colors"
+                    >
+                        <i class="fa-solid fa-arrow-right-from-bracket text-sm"></i>
+                        <span>Keluar</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main column -->
+        <div class="flex-1 flex flex-col">
+            <!-- Header -->
+            <header
+                class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-8"
+            >
+                <div class="flex items-center gap-8">
+                    <h2 class="text-sm font-semibold tracking-tight">
+                        {title}
+                    </h2>
+                    {subtitle && (
+                        <p class="text-xs text-gray-400">{subtitle}</p>
+                    )}
+                    {!subtitle && (
+                        <p class="text-xs text-gray-400">{dateString}</p>
+                    )}
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div class="relative">
+                        <input
+                            type="text"
+                            placeholder="Search here.."
+                            class="w-64 bg-gray-50 border border-gray-200 rounded-full pl-9 pr-4 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-gray-300"
+                        />
+                        <i
+                            class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"
+                        ></i>
+                    </div>
+                    <button
+                        class="w-9 h-9 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 hover:bg-gray-200 transition-colors"
+                        aria-label="Notifications"
+                    >
+                        <i class="fa-regular fa-bell text-sm"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Page content -->
+            <main class="flex-1 overflow-y-auto">
+                <slot />
+            </main>
+        </div>
+    </div>
+    </body>
+</html>
+
